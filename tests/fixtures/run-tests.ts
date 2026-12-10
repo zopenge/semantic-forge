@@ -27,7 +27,7 @@ try {
     process.execPath,
     [
       '--disallow-code-generation-from-strings', '--test',
-      'tests/contract.test.ts', 'tests/core.test.ts', 'tests/bindings.test.ts', 'tests/door.test.ts',
+      'tests/contract.test.ts', 'tests/core.test.ts', 'tests/bindings.test.ts', 'tests/door.test.ts', 'tests/delivery.test.ts',
     ],
     {
       cwd: repo,

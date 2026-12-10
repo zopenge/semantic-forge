@@ -45,17 +45,10 @@ if (graph.valid && indexed.valid) {
 
 ## 安装包验收
 
-构建后用 `pnpm pack --pack-destination <验收目录>` 生成 tarball。将 `tests/pack-consumer/check.ts` 复制到独立于源码和其依赖目录的空目录。该目录使用 ESM 私有 manifest，唯一业务依赖为实际 tarball。
-
-安装实际 tarball，并在验收目录添加 TypeScript `6.0.3`、`@types/node` `24.19.4` 和 Ajv `8.20.0` 作为验收工具。把 `examples/door/` 复制到验收目录的 `t2/door/`。以下命令先生成宿主校验器，再分别使用运行依赖和完整验收依赖验证安装包。
+在已构建的工作区运行以下命令。`$deliveryRoot` 指向已存在的仓外目录，目录及其祖先没有 pnpm 工作区或 `node_modules`。检查器创建独立子目录，从当前构建打包并安装 tarball，校验运行入口、声明、Schema 和消费者独立性，结束后回收子目录。
 
 ```powershell
-node check.ts --prepare-door
-pnpm install --prod --frozen-lockfile
-node --disallow-code-generation-from-strings check.ts --door
-pnpm install --frozen-lockfile
-pnpm exec tsc --ignoreConfig --noEmit --strict --module nodenext --target es2024 --resolveJsonModule --allowImportingTsExtensions --types node check.ts
-node check.ts --compile-schema --door
+pnpm check:delivery $deliveryRoot
 ```
 
-身份、引用、CSP 支持矩阵与依赖记录见 [首版契约](docs/contract.md)。
+`main` 的代码和工程配置变更自动运行同一组短 CI 检查。其他分支可手动触发。浏览器与较大性能样例单独验收。操作步骤和实测记录见 [T3 交付验收](docs/delivery.md)，数据模型与 API 行为见 [首版契约](docs/contract.md)。

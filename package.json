@@ -41,7 +41,8 @@
     "generate:schema": "node scripts/generate-schema.ts",
     "typecheck": "pnpm generate:schema && tsc --noEmit",
     "build": "pnpm generate:schema && tsc -p tsconfig.build.json",
-    "test": "pnpm build && node tests/fixtures/run-tests.ts"
+    "test": "pnpm build && node tests/fixtures/run-tests.ts",
+    "check:delivery": "node scripts/check-delivery.ts"
   },
   "dependencies": {
     "typebox": "1.4.8"

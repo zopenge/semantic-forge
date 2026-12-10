@@ -1,6 +1,6 @@
 # SemanticForge
 
-SemanticForge 是通用事物描述与结构校验库。T0 提供版本化基础契约、门与无三维资源的软件服务示例，以及从同一份定义生成的 TypeScript 声明、JSON Schema 和结构校验器。
+SemanticForge 是通用事物描述与验证库。T1 提供版本化文档读写、对象图索引和校验，以及通过宿主校验器验证领域值的接口。门与无三维资源的软件服务使用同一套基础契约。
 
 ## 开发
 
@@ -18,15 +18,23 @@ pnpm build
 ## 包入口
 
 ```ts
-import { serviceExample, validateDocumentShape } from 'semantic-forge';
+import { doorExample, createIndex, resolveReference, validateGraph } from 'semantic-forge';
 
-const result = validateDocumentShape(serviceExample);
-if (result.valid) {
-  console.log(result.document.protocolVersion);
+const graph = validateGraph(doorExample);
+const indexed = createIndex(doorExample);
+if (graph.valid && indexed.valid) {
+  const handle = resolveReference(indexed.index, {
+    kind: 'definition', definitionId: 'door', revision: 'r2',
+    via: ['inside-handle'], objectId: 'grip',
+  });
+  if (handle.status === 'resolved') console.log(handle.object.objectId);
 }
 ```
 
-根入口还导出 `doorExample`、`SemanticDocument`、`DefinitionRef`、`InstanceRef` 和 `ObjectRef`。JSON Schema 的包内入口为 `semantic-forge/schema/semantic-document.json`。校验接受已解析的 JSON 数据，失败时返回问题代码、JSON Pointer 路径和说明。
+- `parseDocument` 读入并检查结构，`serializeDocument` 生成键顺序确定的 JSON。现有的 `validateDocumentShape` 可直接校验已解析的数据。
+- `getChildren` 查询直接子对象，`getRelations` 查询完整端点的关系。修改文档或补齐外部定义后，使用更新的数据重建索引。
+- `validateValues` 按契约 ID 和 revision 使用宿主提供的校验器。问题结果包含稳定代码、JSON Pointer 路径和说明，图问题还可携带相关引用。
+- JSON Schema 的包内入口为 `semantic-forge/schema/semantic-document.json`，结构定义仍由同一份 TypeBox Schema 生成。
 
 ## 安装包验收
 

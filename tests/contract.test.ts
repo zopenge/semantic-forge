@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  createIndex,
   doorExample,
+  resolveReference,
   serviceExample,
   validateDocumentShape,
   type ObjectRef,
@@ -100,6 +102,7 @@ test('via distinguishes two occurrences of the same definition after rename and 
   const right: ObjectRef = {
     kind: 'instance', instanceId: 'entrance-door', via: ['outside-handle'], objectId: 'grip',
   };
+  const addresses: readonly ObjectRef[] = [left, right];
   const reordered: SemanticDocument = {
     ...doorExample,
     definitions: doorExample.definitions.toReversed().map((definition) => ({
@@ -110,39 +113,16 @@ test('via distinguishes two occurrences of the same definition after rename and 
   };
 
   for (const document of [doorExample, reordered]) {
-    assert.deepEqual(resolveFixtureReference(document, left), {
-      definitionId: 'handle', revision: 'r1', via: ['inside-handle'], objectId: 'grip',
-    });
-    assert.deepEqual(resolveFixtureReference(document, right), {
-      definitionId: 'handle', revision: 'r1', via: ['outside-handle'], objectId: 'grip',
-    });
-    assert.equal(resolveFixtureReference(document, { ...left, via: ['door-root'] }), undefined);
-    assert.equal(resolveFixtureReference(document, { ...left, revision: 'r1' }), undefined);
+    const indexed = createIndex(document);
+    assert.equal(indexed.valid, true);
+    for (const address of addresses) {
+      const resolved = resolveReference(indexed.index, address);
+      assert.equal(resolved.status, 'resolved');
+      assert.deepEqual(resolved.reference, address);
+      assert.deepEqual(resolved.definition, { definitionId: 'handle', revision: 'r1' });
+      assert.equal(resolved.object.objectId, 'grip');
+    }
+    assert.equal(resolveReference(indexed.index, { ...left, via: ['door-root'] }).status, 'missing');
+    assert.equal(resolveReference(indexed.index, { ...left, revision: 'r1' }).status, 'missing');
   }
 });
-
-// The T0 fixture exercises the addressing rule without exposing a graph API.
-function resolveFixtureReference(document: SemanticDocument, ref: ObjectRef) {
-  const root = ref.kind === 'definition'
-    ? ref
-    : document.instances?.find(({ instanceId }) => instanceId === ref.instanceId)?.definition;
-  let definition = document.definitions.find(
-    ({ definitionId, revision }) => definitionId === root?.definitionId && revision === root.revision,
-  );
-  const via: string[] = [];
-  for (const id of ref.via) {
-    const occurrence = definition?.objects.find(({ objectId }) => objectId === id);
-    const target = occurrence?.usesDefinition;
-    if (!occurrence || !target) return undefined;
-
-    via.push(occurrence.objectId);
-    definition = document.definitions.find(
-      ({ definitionId, revision }) => definitionId === target.definitionId && revision === target.revision,
-    );
-  }
-
-  const object = definition?.objects.find(({ objectId }) => objectId === ref.objectId);
-  if (!definition || !object) return undefined;
-
-  return { definitionId: definition.definitionId, revision: definition.revision, via, objectId: object.objectId };
-}

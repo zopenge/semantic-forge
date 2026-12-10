@@ -19,6 +19,16 @@
   "files": [
     "dist/index.js",
     "dist/index.d.ts",
+    "dist/document.js",
+    "dist/document.d.ts",
+    "dist/graph-index.js",
+    "dist/graph-index.d.ts",
+    "dist/graph-validation.js",
+    "dist/graph-validation.d.ts",
+    "dist/issues.js",
+    "dist/issues.d.ts",
+    "dist/values.js",
+    "dist/values.d.ts",
     "dist/examples.js",
     "dist/examples.d.ts",
     "dist/schema.d.ts",
@@ -29,7 +39,7 @@
     "generate:schema": "node scripts/generate-schema.ts",
     "typecheck": "pnpm generate:schema && tsc --noEmit",
     "build": "pnpm generate:schema && tsc -p tsconfig.build.json",
-    "test": "pnpm build && node --disallow-code-generation-from-strings --test tests/contract.test.ts"
+    "test": "pnpm build && node tests/fixtures/run-tests.ts"
   },
   "dependencies": {
     "typebox": "1.4.8"

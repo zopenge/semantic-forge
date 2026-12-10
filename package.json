@@ -1,0 +1,42 @@
+{
+  "name": "semantic-forge",
+  "version": "0.1.0",
+  "private": true,
+  "description": "TypeScript contracts and validation for semantic object descriptions",
+  "type": "module",
+  "engines": { "node": ">=24.11.1 <25" },
+  "packageManager": "pnpm@10.33.2",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./schema/semantic-document.json": "./dist/semantic-document.schema.json"
+  },
+  "imports": {
+    "#schema-validator": "./dist/schema-validator.js"
+  },
+  "files": [
+    "dist/index.js",
+    "dist/index.d.ts",
+    "dist/examples.js",
+    "dist/examples.d.ts",
+    "dist/schema.d.ts",
+    "dist/schema-validator.js",
+    "dist/semantic-document.schema.json"
+  ],
+  "scripts": {
+    "generate:schema": "node scripts/generate-schema.ts",
+    "typecheck": "pnpm generate:schema && tsc --noEmit",
+    "build": "pnpm generate:schema && tsc -p tsconfig.build.json",
+    "test": "pnpm build && node --disallow-code-generation-from-strings --test tests/contract.test.ts"
+  },
+  "dependencies": {
+    "typebox": "1.4.8"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "ajv": "8.20.0",
+    "typescript": "6.0.3"
+  }
+}

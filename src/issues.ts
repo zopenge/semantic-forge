@@ -1,4 +1,4 @@
-import type { ContractRef, DefinitionVersion, EndpointRef } from './schema.js';
+import type { ContractRef, DefinitionVersion, EndpointRef, ResourceRef } from './schema.js';
 
 export interface Issue {
   readonly code:
@@ -14,12 +14,16 @@ export interface Issue {
     | 'ENDPOINT_KIND_MISMATCH'
     | 'ENDPOINT_DIRECTION_MISMATCH'
     | 'ENDPOINT_CONTRACT_MISMATCH'
+    | 'BINDING_REVISION_MISMATCH'
+    | 'BINDING_TARGET_MISSING'
+    | 'BINDING_TARGET_AMBIGUOUS'
+    | 'BINDING_SELECTOR_UNSUPPORTED'
     | 'UNRESOLVED_CONTRACT'
     | 'INVALID_VALUE'
     | 'VALIDATOR_FAILED';
   readonly path: string;
   readonly message: string;
-  readonly reference?: EndpointRef | DefinitionVersion | ContractRef | { readonly id: string };
+  readonly reference?: EndpointRef | DefinitionVersion | ContractRef | ResourceRef | { readonly id: string };
 }
 
 export interface InvalidResult {

@@ -1,4 +1,5 @@
 import { validateDocumentShape } from './document.js';
+import { checkBindingReferences } from './binding.js';
 import {
   createIndex, definitionKey, findDefinition, referenceFailure, resolveReference,
   type DocumentIndex, type GraphContext, type IndexedDefinition, type IndexedObject,
@@ -58,6 +59,10 @@ export function validateGraph(document: unknown, context: GraphContext = {}): Gr
         });
       }
     }
+  }
+
+  for (const { value, path } of index.bindings.values()) {
+    for (const failure of checkBindingReferences(index, value, path)) issues.push(failure.issue);
   }
 
   return issues.length === 0 ? { valid: true, issues: [] } : { valid: false, issues };

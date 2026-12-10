@@ -12,7 +12,7 @@
 
 TypeBox 定义是结构单源。构建导出 JSON Schema 2020-12 并预编译同一份 Schema。结构校验保留输入，报告错误协议版本、未知结构字段和类型不符的值。图校验进一步检查 ID 唯一、引用可达、组成无环与端点兼容。资源是否可用由后续适配器验收。
 
-门和软件服务复用同一文档结构。对象可以声明基本类型属性、动作、事件和可选端口。属性可附加 `contract` 引用，动作及事件声明各自的载荷契约。宿主运行具体行为。资源记录描述身份、修订和媒体类型，后续绑定选择器在固定资源 revision 内解释。
+门和软件服务复用同一文档结构。对象可以声明基本类型属性、动作、事件和可选端口。属性可附加 `contract` 引用，动作及事件声明各自的载荷契约。宿主运行具体行为。资源记录描述身份、修订和媒体类型，绑定选择器在固定资源 revision 内解释。
 
 普通关系两端使用 `ObjectRef`。成员端点使用 `kind`、所属 `object` 和 `memberId`，动作端点另用 `slot` 选择 `input` 或 `result`。事件和动作结果为输出，动作参数为输入，端口显式设置 `input` 或 `output`。成员连接要求输出指向输入，两端契约的 ID 与 revision 一致。
 
@@ -26,6 +26,13 @@ TypeBox 定义是结构单源。构建导出 JSON Schema 2020-12 并预编译同
 ### 领域值校验
 
 `validateValues` 接收契约引用、JSON 值和两层映射，外层键为契约 ID，内层键为 revision。宿主的同步校验器接收值的副本并返回问题数组，问题包含相对 JSON Pointer 路径和消息。数组为空时验证成功，缺少相应 revision 的校验器时返回 `unresolved`。值副本最多遍历 100,000 个 JSON 节点与 128 层嵌套。调用方可用属性的 `contract`、动作的 `input` 或 `result`、事件的 `payload` 调用该接口。
+
+## 资源绑定
+
+- 可选的 `bindings` 与资源文件独立。每条记录带文档内唯一的 `bindingId`、完整的 `object` 引用、固定的 `resourceId` 和 `revision`，以及含 `kind` 和字符串或数字 `value` 的 `selector`。绑定计入图记录上限。
+- `validateGraph` 检查绑定 ID、逻辑对象和文档中精确的资源版本。`getBindingsForObject` 按完整对象引用查对应记录。`getBindingsForTarget` 按版本与选择器返回候选，提供实例 ID 时只查该实例。两个查询都保留记录顺序，样例宿主只接受唯一反查结果。
+- `validateBinding` 校验引用后调用宿主的 `getResource`。宿主可报告 `missing`、`unresolved` 或返回 `loaded` 及加载版本。仅当版本一致时调用 `checkSelector`，由宿主确认 `found`、`missing`、`ambiguous` 或 `unsupported`。版本不符返回 `stale` 和 `BINDING_REVISION_MISMATCH`，不解释旧选择器。
+- glTF 样例使用 `gltf.node` 与 `nodes` 下标。资源改变或节点重排时，宿主应登记新 revision，再显式更新绑定记录。核心读取选择器与引用数据，模型加载与执行由宿主负责。 [glTF 2.0 规范](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html#indices-and-names)
 
 ## Schema 与 CSP
 
@@ -51,3 +58,7 @@ TypeBox 定义是结构单源。构建导出 JSON Schema 2020-12 并预编译同
 ## T1 验收记录
 
 在同一工具链上通过冻结锁文件安装、类型检查、构建与 19 项测试。独立目录安装 T1 的 tarball 后，在禁用字符串代码生成的 Node 中运行新 API，编译公开声明，并用 Ajv 单独编译和校验导出的 Schema。glTF 双向绑定、严格 CSP 浏览器运行和 CI 留在后续阶段。
+
+## T2 验收记录
+
+在同一工具链上通过冻结锁文件安装、类型检查、构建与 29 项测试。Khronos glTF Validator `2.0.0-dev.3.10` 对样例模型报告零错误、零警告。独立目录安装 T2 的 tarball 后，在禁用字符串代码生成的 Node 中通过公开 API 运行门样例，编译公开声明与样例源码，并用 Ajv 独立加载和验证导出的 Schema。真实浏览器 CSP 验证和 CI 留在 T3。

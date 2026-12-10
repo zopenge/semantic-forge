@@ -21,6 +21,8 @@
     "dist/index.d.ts",
     "dist/document.js",
     "dist/document.d.ts",
+    "dist/binding.js",
+    "dist/binding.d.ts",
     "dist/graph-index.js",
     "dist/graph-index.d.ts",
     "dist/graph-validation.js",

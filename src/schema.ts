@@ -2,6 +2,7 @@ import Type from 'typebox';
 
 const Id = Type.String({ pattern: '\\S' });
 const Closed = { additionalProperties: false };
+const ResourceIdentity = { resourceId: Id, revision: Id };
 
 const definitions = {
   DefinitionVersion: Type.Object({ definitionId: Id, revision: Id }, Closed),
@@ -70,13 +71,25 @@ const definitions = {
     source: Type.Ref('EndpointRef'),
     target: Type.Ref('EndpointRef'),
   }, Closed),
-  Resource: Type.Object({ resourceId: Id, revision: Id, mediaType: Id }, Closed),
+  ResourceRef: Type.Object(ResourceIdentity, Closed),
+  Resource: Type.Object({ ...ResourceIdentity, mediaType: Id }, Closed),
+  ResourceSelector: Type.Object({
+    kind: Id,
+    value: Type.Union([Type.String(), Type.Number()]),
+  }, Closed),
+  ResourceBinding: Type.Object({
+    bindingId: Id,
+    object: Type.Ref('ObjectRef'),
+    resource: Type.Ref('ResourceRef'),
+    selector: Type.Ref('ResourceSelector'),
+  }, Closed),
   SemanticDocument: Type.Object({
     protocolVersion: Type.Literal('0.1'),
     definitions: Type.Array(Type.Ref('Definition')),
     instances: Type.Optional(Type.Array(Type.Ref('Instance'))),
     relations: Type.Optional(Type.Array(Type.Ref('Relation'))),
     resources: Type.Optional(Type.Array(Type.Ref('Resource'))),
+    bindings: Type.Optional(Type.Array(Type.Ref('ResourceBinding'))),
   }, Closed),
 };
 
@@ -98,3 +111,7 @@ export type Definition = SemanticDocument['definitions'][number];
 export type SemanticObject = Definition['objects'][number];
 export type Instance = NonNullable<SemanticDocument['instances']>[number];
 export type Relation = NonNullable<SemanticDocument['relations']>[number];
+export type ResourceRef = Type.Static<typeof definitions.ResourceRef>;
+export type ResourceSelector = Type.Static<typeof definitions.ResourceSelector>;
+export type Resource = NonNullable<SemanticDocument['resources']>[number];
+export type ResourceBinding = NonNullable<SemanticDocument['bindings']>[number];

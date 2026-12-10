@@ -1,0 +1,70 @@
+{
+  "protocolVersion": "0.1",
+  "definitions": [
+    {
+      "definitionId": "door",
+      "revision": "r2",
+      "typeId": "door",
+      "title": "Entrance door",
+      "objects": [
+        {
+          "objectId": "door-root",
+          "properties": { "door.maxAngle": { "kind": "number", "value": 90 } },
+          "actions": [{ "actionId": "open", "input": { "contractId": "door.open-input", "revision": "r1" } }],
+          "events": [{ "eventId": "opened", "payload": { "contractId": "door.opened-payload", "revision": "r1" } }]
+        },
+        {
+          "objectId": "inside-handle", "parentId": "door-root",
+          "usesDefinition": { "definitionId": "handle", "revision": "r1" }
+        },
+        {
+          "objectId": "outside-handle", "parentId": "door-root",
+          "usesDefinition": { "definitionId": "handle", "revision": "r1" }
+        }
+      ]
+    },
+    {
+      "definitionId": "handle",
+      "revision": "r1",
+      "typeId": "door-handle",
+      "objects": [{ "objectId": "handle-root" }, { "objectId": "grip", "parentId": "handle-root" }]
+    }
+  ],
+  "instances": [
+    { "instanceId": "game-door", "definition": { "definitionId": "door", "revision": "r2" } },
+    { "instanceId": "maint-door", "definition": { "definitionId": "door", "revision": "r2" } }
+  ],
+  "resources": [{ "resourceId": "door-model", "revision": "r4", "mediaType": "model/gltf+json" }],
+  "bindings": [
+    {
+      "bindingId": "game-inside",
+      "object": { "kind": "instance", "instanceId": "game-door", "via": ["inside-handle"], "objectId": "grip" },
+      "resource": { "resourceId": "door-model", "revision": "r4" },
+      "selector": { "kind": "gltf.node", "value": 1 }
+    },
+    {
+      "bindingId": "game-inside-detail",
+      "object": { "kind": "instance", "instanceId": "game-door", "via": ["inside-handle"], "objectId": "grip" },
+      "resource": { "resourceId": "door-model", "revision": "r4" },
+      "selector": { "kind": "gltf.node", "value": 3 }
+    },
+    {
+      "bindingId": "game-outside",
+      "object": { "kind": "instance", "instanceId": "game-door", "via": ["outside-handle"], "objectId": "grip" },
+      "resource": { "resourceId": "door-model", "revision": "r4" },
+      "selector": { "kind": "gltf.node", "value": 2 }
+    },
+    {
+      "bindingId": "maint-inside",
+      "object": { "kind": "instance", "instanceId": "maint-door", "via": ["inside-handle"], "objectId": "grip" },
+      "resource": { "resourceId": "door-model", "revision": "r4" },
+      "selector": { "kind": "gltf.node", "value": 1 }
+    },
+    {
+      "bindingId": "maint-outside",
+      "object": { "kind": "instance", "instanceId": "maint-door", "via": ["outside-handle"], "objectId": "grip" },
+      "resource": { "resourceId": "door-model", "revision": "r4" },
+      "selector": { "kind": "gltf.node", "value": 2 }
+    }
+  ]
+}

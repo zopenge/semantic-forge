@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://semantic-forge.invalid/examples/door/open-input/r1",
+  "type": "object",
+  "properties": { "angle": { "type": "number", "minimum": 0, "maximum": 90 } },
+  "required": ["angle"],
+  "additionalProperties": false
+}

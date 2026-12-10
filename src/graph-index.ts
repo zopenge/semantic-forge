@@ -1,6 +1,7 @@
 import { MAX_DEPTH, MAX_RECORDS, type InvalidResult, type Issue } from './issues.js';
 import type {
-  Definition, DefinitionVersion, EndpointRef, Instance, ObjectRef, Relation, SemanticDocument, SemanticObject,
+  Definition, DefinitionVersion, EndpointRef, Instance, ObjectRef, Relation, Resource, ResourceBinding,
+  ResourceRef, ResourceSelector, SemanticDocument, SemanticObject,
 } from './schema.js';
 
 export interface GraphContext {
@@ -38,6 +39,10 @@ export interface DocumentIndex {
   readonly instances: ReadonlyMap<string, Entry<Instance>>;
   readonly relations: readonly IndexedRelation[];
   readonly incidence: ReadonlyMap<string, readonly IndexedRelation[]>;
+  readonly resources: ReadonlyMap<string, Resource>;
+  readonly bindings: ReadonlyMap<string, Entry<ResourceBinding>>;
+  readonly bindingsByObject: ReadonlyMap<string, readonly ResourceBinding[]>;
+  readonly bindingsByTarget: ReadonlyMap<string, readonly ResourceBinding[]>;
   readonly pendingDefinitions: ReadonlySet<string>;
   readonly pendingInstances: ReadonlySet<string>;
 }
@@ -98,10 +103,18 @@ export function createIndex(document: SemanticDocument, context: GraphContext = 
     if (entry.source !== entry.target) append(incidence, entry.target, entry);
   });
 
-  const resources = new Map<string, NonNullable<SemanticDocument['resources']>[number]>();
+  const resources = new Map<string, Resource>();
   document.resources?.forEach((resource, index) => {
-    const key = JSON.stringify([resource.resourceId, resource.revision]);
-    addUnique(resources, key, resource, '/resources/' + index + '/revision', resource.resourceId, issues);
+    addUnique(resources, resourceKey(resource), resource, '/resources/' + index + '/revision', resource.resourceId, issues);
+  });
+  const bindings = new Map<string, Entry<ResourceBinding>>();
+  const bindingsByObject = new Map<string, ResourceBinding[]>();
+  const bindingsByTarget = new Map<string, ResourceBinding[]>();
+  document.bindings?.forEach((value, index) => {
+    const path = '/bindings/' + index;
+    addUnique(bindings, value.bindingId, { value, path }, path + '/bindingId', value.bindingId, issues);
+    append(bindingsByObject, objectKey(value.object), value);
+    append(bindingsByTarget, bindingTargetKey(value.resource, value.selector), value);
   });
   if (issues.length > 0) return { valid: false, issues };
 
@@ -109,7 +122,7 @@ export function createIndex(document: SemanticDocument, context: GraphContext = 
     valid: true,
     issues: [],
     index: {
-      definitions, instances, relations, incidence,
+      definitions, instances, relations, incidence, resources, bindings, bindingsByObject, bindingsByTarget,
       pendingDefinitions: new Set(context.pendingDefinitions?.map(definitionKey)),
       pendingInstances: new Set(context.pendingInstanceIds),
     },
@@ -166,7 +179,7 @@ function append<Value>(map: Map<string, Value[]>, key: string, value: Value): vo
 function exceedsRecordLimit(document: SemanticDocument, context: GraphContext): boolean {
   const groups = [document.definitions, context.definitions ?? []];
   let count = (document.instances?.length ?? 0) + (document.relations?.length ?? 0)
-    + (document.resources?.length ?? 0) + (context.instances?.length ?? 0)
+    + (document.resources?.length ?? 0) + (document.bindings?.length ?? 0) + (context.instances?.length ?? 0)
     + (context.pendingDefinitions?.length ?? 0) + (context.pendingInstanceIds?.length ?? 0);
   for (const group of groups) {
     count += group.length;
@@ -194,8 +207,20 @@ function address(ref: ObjectRef) {
     : [ref.kind, ref.instanceId, ref.via, ref.objectId];
 }
 
+export function objectKey(ref: ObjectRef): string {
+  return JSON.stringify(address(ref));
+}
+
+export function resourceKey({ resourceId, revision }: ResourceRef): string {
+  return JSON.stringify([resourceId, revision]);
+}
+
+export function bindingTargetKey(resource: ResourceRef, selector: ResourceSelector): string {
+  return JSON.stringify([resource.resourceId, resource.revision, selector.kind, selector.value]);
+}
+
 function endpointKey(ref: EndpointRef): string {
-  if (ref.kind === 'instance' || ref.kind === 'definition') return JSON.stringify(address(ref));
+  if (ref.kind === 'instance' || ref.kind === 'definition') return objectKey(ref);
   return JSON.stringify([ref.kind, address(ref.object), ref.memberId, ref.kind === 'action' ? ref.slot : null]);
 }
 

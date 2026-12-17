@@ -4,7 +4,7 @@ SemanticForge 是通用事物描述与验证库。它提供版本化文档读写
 
 ## 开发
 
-使用 Node.js 24.11.1 和 pnpm 10.33.2。仓库为私有单包，使用 ESM。
+使用 Node.js 24.11.1 和 pnpm 10.33.2。安装 ESM 包请运行 `pnpm add semantic-forge`。
 
 ```powershell
 pnpm install --frozen-lockfile
@@ -51,4 +51,10 @@ if (graph.valid && indexed.valid) {
 pnpm check:delivery $deliveryRoot
 ```
 
-`main` 的代码和工程配置变更自动运行同一组短 CI 检查。其他分支可手动触发。浏览器与较大性能样例单独验收。操作步骤和实测记录见 [T3 交付验收](docs/delivery.md)，数据模型与 API 行为见 [首版契约](docs/contract.md)。
+浏览器与较大性能样例单独验收。操作步骤和实测记录见 [T3 交付验收](docs/delivery.md)，数据模型与 API 行为见 [首版契约](docs/contract.md)。
+
+## npm 发布
+
+首次手动发布 `0.1.0` 后，在 npm 为 `zopenge/semantic-forge` 的 `ci.yml` 配置 GitHub Actions Trusted Publisher，允许直接发布。CI 通过 OIDC 获取短期凭据，无需保存 npm 令牌。
+
+合并或直接推送到 `main` 后，CI 通过上述检查才会发布。手动触发仅验证。默认递增 npm 最新稳定版的补丁号。如需指定更高的稳定版本，在合并前更新 `package.json`。自动计算的版本仅写入 CI 工作区。重跑最新已发布提交时跳过发布。

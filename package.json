@@ -1,7 +1,15 @@
 {
   "name": "semantic-forge",
   "version": "0.1.0",
-  "private": true,
+  "private": false,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zopenge/semantic-forge.git"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "description": "TypeScript contracts and validation for semantic object descriptions",
   "type": "module",
   "engines": { "node": ">=24.11.1 <25" },

@@ -9,6 +9,7 @@ interface Manifest extends DependencyGroups {
   name: string;
   version: string;
   private: boolean;
+  publishConfig: { access: string; registry: string };
   packageManager: string;
   exports: Record<string, string | Record<string, string>>;
   imports: Record<string, string>;
@@ -27,7 +28,8 @@ assert.ok((await stat(scratch)).isDirectory(), 'Expected an independent working 
 await assertDetachedDirectory(scratch);
 
 const manifest: Manifest = JSON.parse(await readFile(join(repo, 'package.json'), 'utf8'));
-assert.equal(manifest.private, true);
+assert.equal(manifest.private, false);
+assert.deepEqual(manifest.publishConfig, { access: 'public', registry: 'https://registry.npmjs.org/' });
 assert.deepEqual(auditManifest(manifest), [], 'Unexpected package dependency');
 await auditTree(repo, 'src', 'core');
 for (const group of ['scripts', 'tests', 'examples']) await auditTree(repo, group, 'tooling');
@@ -62,7 +64,8 @@ try {
   const installed = await realpath(join(slot, 'node_modules', manifest.name));
   assert.ok(within(slot, installed), 'Installed package resolved outside the acceptance slot.');
   const packedManifest: Manifest = JSON.parse(await readFile(join(installed, 'package.json'), 'utf8'));
-  assert.equal(packedManifest.private, true);
+  assert.equal(packedManifest.private, false);
+  assert.deepEqual(packedManifest.publishConfig, manifest.publishConfig);
   assert.deepEqual(auditManifest(packedManifest), [], 'Unexpected packed dependency');
   const targets = [...Object.values(packedManifest.exports).flatMap((value) =>
     typeof value === 'string' ? [value] : Object.values(value)), ...Object.values(packedManifest.imports)];
